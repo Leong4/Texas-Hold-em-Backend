@@ -11,13 +11,14 @@
 - 临时目录 `/tmp/somtop-jdk17/` 已有已校验哈希的 JDK 17；Corepack 已准备 pnpm 8.15.9。它们不是系统级安装，临时目录清理后须重新准备。
 - `infra/dev/smoke.sh`：启动容器后，对独立库做临时表写入/读取，再检查 Redis PING。
 - `infra/dev/migrate-core.sh`：已整理本期复用的酒馆菜单、荷官链路与订单字段增量；只用于无业务数据的 `somtop_dev`，按文件哈希记执行状态，出错停止。未包含历史会员、账本修复、线上支付等脚本，也未实现 P0-04 的新场次表。
+- `infra/dev/seed-test-shop.sh`：仅在八项迁移已完成、账号和门店表均为空时创建一套本地测试数据。包含 BCrypt 随机密码管理员、手机号密码会员、互相映射的商城/酒馆门店、一张九座桌。密码写入 Git 忽略的 `infra/dev/.env.test`，不会提交；小程序微信登录仍需后续单独联调。
 
 ## 当前阻塞与验证结果
 
 | 检查 | 结果 |
 | --- | --- |
 | Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
-| 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。基础结构已验证；核心增量脚本已整理但尚未执行。 |
+| 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移，无失败状态；尚未创建测试账号或验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
 | Java 构建 | JDK 17 可用；Maven 本地缓存缺少 Netty BOM 和 Spring Boot BOM。项目镜像域名和 Maven Central 在 Maven 进程中不可解析；未完成编译。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
@@ -26,8 +27,8 @@
 ## 本机运行顺序
 
 1. 确保 Docker Desktop 可用，在仓库根目录运行 `bash infra/dev/smoke.sh`。它只操作 `somtop_dev`，MySQL 检查使用临时表，不会留下演示数据。
-2. 先审阅 `bash infra/dev/migrate-core.sh --plan`，再在刚刚验证过的空库上运行 `bash infra/dev/migrate-core.sh --apply`。若失败，记录错误并停止，不能删卷重试。
+2. 核心增量迁移已在本机执行。再运行 `bash infra/dev/migrate-core.sh --apply` 时应显示八项 `skip ... (applied)`；若出现哈希或状态冲突，停止并检查，不能删卷重试。
 3. 使用 `set -a; source infra/dev/.env; set +a` 将本地数据库密码导入当前 shell。后端在 `yshop-drink-boot3/` 使用 JDK 17 执行 Maven 构建，再启动 `yshop-server` 的 `local` profile。
-4. 创建全新的测试店铺/管理员/会员后，验证管理端和小程序读写。不要把旧 demo INSERT 原样复制过来。
+4. 在空的本地库运行 `bash infra/dev/seed-test-shop.sh`，账号只供 API 测试，凭证保存在本机 `infra/dev/.env.test`。然后验证管理员登录、会员密码登录、门店/桌座读取和一条受控写入。不要把旧 demo INSERT 原样复制过来。
 
-P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次业务读写检查。目前**基础服务与数据库读写检查已通过，业务联调未完成**。用户选择稍后继续业务联调。
+P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次业务读写检查。目前**基础服务、数据库读写和八项核心增量已通过，测试数据与业务联调未完成**。
