@@ -12,6 +12,7 @@
 - `infra/dev/smoke.sh`：启动容器后，对独立库做临时表写入/读取，再检查 Redis PING。
 - `infra/dev/migrate-core.sh`：已整理本期复用的酒馆菜单、荷官链路与订单字段增量；只用于无业务数据的 `somtop_dev`，按文件哈希记执行状态，出错停止。未包含历史会员、账本修复、线上支付等脚本，也未实现 P0-04 的新场次表。
 - `infra/dev/seed-test-shop.sh`：仅在八项迁移已完成、账号和门店表均为空时创建一套本地测试数据。包含 BCrypt 随机密码管理员、手机号密码会员、互相映射的商城/酒馆门店、一张九座桌。密码写入 Git 忽略的 `infra/dev/.env.test`，不会提交；小程序微信登录仍需后续单独联调。
+- `infra/dev/build-backend.sh`：使用本机 JDK 17 构建 `yshop-server` 及其依赖模块，成功后生成可执行 jar。
 
 ## 当前阻塞与验证结果
 
@@ -20,7 +21,7 @@
 | Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
 | 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移，无失败状态；尚未创建测试账号或验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
-| Java 构建 | JDK 17 可用；Maven 本地缓存缺少 Netty BOM 和 Spring Boot BOM。项目镜像域名和 Maven Central 在 Maven 进程中不可解析；未完成编译。 |
+| Java 构建 | JDK 17 可用；Maven 本地缓存缺少 Netty BOM 和 Spring Boot BOM。本执行环境的 Maven 网络不可用，已准备本机构建脚本，尚待验证。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
 | 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
 
@@ -28,7 +29,7 @@
 
 1. 确保 Docker Desktop 可用，在仓库根目录运行 `bash infra/dev/smoke.sh`。它只操作 `somtop_dev`，MySQL 检查使用临时表，不会留下演示数据。
 2. 核心增量迁移已在本机执行。再运行 `bash infra/dev/migrate-core.sh --apply` 时应显示八项 `skip ... (applied)`；若出现哈希或状态冲突，停止并检查，不能删卷重试。
-3. 使用 `set -a; source infra/dev/.env; set +a` 将本地数据库密码导入当前 shell。后端在 `yshop-drink-boot3/` 使用 JDK 17 执行 Maven 构建，再启动 `yshop-server` 的 `local` profile。
-4. 在空的本地库运行 `bash infra/dev/seed-test-shop.sh`，账号只供 API 测试，凭证保存在本机 `infra/dev/.env.test`。然后验证管理员登录、会员密码登录、门店/桌座读取和一条受控写入。不要把旧 demo INSERT 原样复制过来。
+3. 本机已运行 `bash infra/dev/seed-test-shop.sh`：管理员 ID 127、会员 ID 13、商城店 4、酒馆店 1、桌 1；本机凭证位于 `infra/dev/.env.test`。没有旧店数据或商品。
+4. 在仓库根目录运行 `bash infra/dev/build-backend.sh`；成功后使用 `set -a; source infra/dev/.env; set +a` 将本地数据库密码导入当前 shell，启动服务端 `local` profile，再验证管理员登录、会员密码登录、门店/桌座读取和受控写入。不要把旧 demo INSERT 原样复制过来。
 
 P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次业务读写检查。目前**基础服务、数据库读写和八项核心增量已通过，测试数据与业务联调未完成**。
