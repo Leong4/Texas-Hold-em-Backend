@@ -45,4 +45,5 @@ yshop:
     enable: false
 
 justauth:
-  enabled: false
+  # SocialClientServiceImpl requires this factory even without local OAuth credentials.
+  enabled: true
