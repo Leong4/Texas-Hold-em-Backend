@@ -18,7 +18,15 @@ fi
 
 build_dir="$(mktemp -d /tmp/somtop-mybatis.XXXXXX)"
 trap 'rm -rf "$build_dir"' EXIT
-git clone --quiet --depth 1 --branch mybatis-3.5.19 https://github.com/mybatis/mybatis-3.git "$build_dir/src"
+cached_source=/tmp/somtop-mybatis-3.5.19
+if [[ -d "$cached_source/.git" ]] &&
+   [[ "$(git -C "$cached_source" rev-parse HEAD)" == "$expected_commit" ]]; then
+  echo 'Using verified local MyBatis source cache.'
+  cp -R "$cached_source" "$build_dir/src"
+else
+  echo 'Local source cache absent; cloning official MyBatis tag.'
+  git clone --quiet --depth 1 --branch mybatis-3.5.19 https://github.com/mybatis/mybatis-3.git "$build_dir/src"
+fi
 actual_commit="$(git -C "$build_dir/src" rev-parse HEAD)"
 [[ "$actual_commit" == "$expected_commit" ]] || {
   echo "Unexpected upstream MyBatis commit: $actual_commit" >&2; exit 1;

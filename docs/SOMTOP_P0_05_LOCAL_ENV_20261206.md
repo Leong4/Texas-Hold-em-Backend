@@ -13,7 +13,7 @@
 - `infra/dev/migrate-core.sh`：已整理本期复用的酒馆菜单、荷官链路与订单字段增量；只用于无业务数据的 `somtop_dev`，按文件哈希记执行状态，出错停止。未包含历史会员、账本修复、线上支付等脚本，也未实现 P0-04 的新场次表。
 - `infra/dev/seed-test-shop.sh`：仅在八项迁移已完成、账号和门店表均为空时创建一套本地测试数据。包含 BCrypt 随机密码管理员、手机号密码会员、互相映射的商城/酒馆门店、一张九座桌。密码写入 Git 忽略的 `infra/dev/.env.test`，不会提交；小程序微信登录仍需后续单独联调。
 - `infra/dev/build-backend.sh`：使用本机 JDK 17 构建 `yshop-server` 及其依赖模块，成功后生成可执行 jar。
-- `infra/dev/build-mybatis-local.sh`：当 Maven 提示缺失 `3.5.19-river-ognl3.4.16` 时，从官方 MyBatis 3.5.19 标签的固定提交构建带 OGNL 3.4.16 的本地 shaded jar，再重新运行后端构建；不把临时上游源码或本地 jar 提交仓库。
+- `infra/dev/build-mybatis-local.sh`：当 Maven 提示缺失 `3.5.19-river-ognl3.4.16` 时，优先使用已核对提交号的 `/tmp/somtop-mybatis-3.5.19` 源码缓存（本机 GitHub clone 曾超时），否则克隆官方标签；构建带 OGNL 3.4.16 的本地 shaded jar，再重新运行后端构建。临时上游源码或本地 jar 不提交仓库。
 
 ## 当前阻塞与验证结果
 
@@ -22,7 +22,7 @@
 | Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
 | 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移，无失败状态；尚未创建测试账号或验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
-| Java 构建 | 本机已进入 Maven 第 9/55 模块，报告缺失项目指定的本地 MyBatis 构建版本。先等待当前 Maven 完成；如失败于该依赖，再运行本地构建脚本，不直接替换为官方普通版本。 |
+| Java 构建 | 本机第 9/55 模块因缺失项目指定的本地 MyBatis 构建版本失败；首次运行本地构建脚本时 GitHub clone 超时，脚本已改为优先复用本机核验过的源码缓存，待重新执行。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
 | 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
 
