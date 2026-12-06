@@ -11,6 +11,7 @@
 - 临时目录 `/tmp/somtop-jdk17/` 已有已校验哈希的 JDK 17；Corepack 已准备 pnpm 8.15.9。它们不是系统级安装，临时目录清理后须重新准备。
 - `infra/dev/smoke.sh`：启动容器后，对独立库做临时表写入/读取，再检查 Redis PING。
 - `infra/dev/migrate-core.sh`：已整理本期复用的酒馆菜单、荷官链路与订单字段增量；只用于无业务数据的 `somtop_dev`，按文件哈希记执行状态，出错停止。未包含历史会员、账本修复、线上支付等脚本，也未实现 P0-04 的新场次表。
+- `infra/dev/migrate-member-login.sh`：独立新店库的会员登录结构迁移；检查库名、迁移状态和手机号/OpenID 冲突，新增必要字段及唯一索引，不导入或推断历史会员身份。仅针对 `somtop_dev`，应用后重启服务查看启动自检。
 - `infra/dev/seed-test-shop.sh`：仅在八项迁移已完成、账号和门店表均为空时创建一套本地测试数据。包含 BCrypt 随机密码管理员、手机号密码会员、互相映射的商城/酒馆门店、一张九座桌。密码写入 Git 忽略的 `infra/dev/.env.test`，不会提交；小程序微信登录仍需后续单独联调。
 - `infra/dev/build-backend.sh`：使用本机 JDK 17 构建 `yshop-server` 及其依赖模块，成功后生成可执行 jar。
 - `infra/dev/run-backend.sh`：从本机 `.env` 读取开发库密码并以 JDK 17 启动 `local` profile；显式加载源码目录里的本地配置，修改配置无需重新打包；运行时不会打印凭证。
@@ -23,7 +24,7 @@
 | Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
 | 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移；已创建本地测试账号和门店，尚未验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
-| Java 构建与启动 | 本地 MyBatis 构建并安装成功；用户关闭 VPN 后 `yshop-server` 全部 55 模块 `BUILD SUCCESS`，可执行 jar 已生成。本地配置由启动脚本从 jar 外加载。用户终端已连接 Redis；已修复 JustAuth 工厂和公众号 AppID 缺失。最近一次启动抵达订单服务，因必填 `yshop.demo` 未配置而退出；本地已明确设为 `false`，待复验。日志中的 Netty DNS 与 Redisson 过时提示并非本次失败原因。此执行环境连接本机 Redis socket 返回 `operation not permitted`。 |
+| Java 构建与启动 | 用户终端已出现 `Started YshopServerApplication` 和“项目启动成功”，后端可运行。会员启动自检仍报告 `legacy_*` 字段与 `yshop_member_legacy_claim` 表缺失，手机号快捷登录可能失败；新店结构迁移脚本已备妥但尚未在本机执行。日志中的 Netty DNS 与 Redisson 过时提示并非启动失败。此执行环境连接本机 Redis socket 返回 `operation not permitted`。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
 | 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
 
@@ -32,6 +33,7 @@
 1. 确保 Docker Desktop 可用，在仓库根目录运行 `bash infra/dev/smoke.sh`。它只操作 `somtop_dev`，MySQL 检查使用临时表，不会留下演示数据。
 2. 核心增量迁移已在本机执行。再运行 `bash infra/dev/migrate-core.sh --apply` 时应显示八项 `skip ... (applied)`；若出现哈希或状态冲突，停止并检查，不能删卷重试。
 3. 本机已运行 `bash infra/dev/seed-test-shop.sh`：管理员 ID 127、会员 ID 13、商城店 4、酒馆店 1、桌 1；本机凭证位于 `infra/dev/.env.test`。没有旧店数据或商品。
-4. 后端构建已完成；运行 `bash infra/dev/run-backend.sh` 从本机终端启动服务端，再验证管理员登录、会员密码登录、门店/桌座读取和受控写入。不要把旧 demo INSERT 原样复制过来。
+4. 后端已启动成功；在本机执行 `bash infra/dev/migrate-member-login.sh --apply` 补齐新店会员登录结构，随后重启 `bash infra/dev/run-backend.sh`，确认自检通过。迁移不包含旧会员数据；若提示冲突或部分完成，停止并检查。
+5. 验证管理员登录、会员密码登录、门店/桌座读取和受控写入。不要把旧 demo INSERT 原样复制过来。
 
 P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次业务读写检查。目前**基础服务、数据库读写和八项核心增量已通过，测试数据与业务联调未完成**。
