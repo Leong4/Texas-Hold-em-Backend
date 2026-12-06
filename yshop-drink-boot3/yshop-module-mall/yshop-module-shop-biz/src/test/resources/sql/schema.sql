@@ -1,0 +1,15 @@
+CREATE SEQUENCE IF NOT EXISTS yshop_material_seq START WITH 100;
+
+CREATE TABLE IF NOT EXISTS yshop_material (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    creator VARCHAR(100),
+    type CHAR(2) NOT NULL,
+    group_id VARCHAR(32),
+    name VARCHAR(200) NOT NULL,
+    url VARCHAR(500) DEFAULT '',
+    updater VARCHAR(64),
+    update_time TIMESTAMP,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    tenant_id BIGINT DEFAULT 0
+);

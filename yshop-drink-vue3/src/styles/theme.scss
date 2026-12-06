@@ -1,0 +1,15 @@
+// .text-color {
+//   color: var(--el-text-color-regular);
+// }
+// .dark .dark\:text-color {
+//   color: rgba(255, 255, 255, var(--dark-text-color));
+// }
+
+.el-button--primary:not(.is-link) {
+  color: #fff;
+}
+
+.el-button--primary:focus-visible {
+  outline: 2px solid var(--river-copper);
+  outline-offset: 2px;
+}

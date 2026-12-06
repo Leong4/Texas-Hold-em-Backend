@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>co.yixiang.boot</groupId>
+        <artifactId>yshop</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>yshop-module-bar</artifactId>
+    <packaging>jar</packaging>
+    <name>${project.artifactId}</name>
+    <description>酒馆扩展模块：资产/段位赛季/赛事桌台/扫码上桌（上水RIVER酒馆）</description>
+
+    <dependencies>
+        <!-- 店员只读查询复用商城API，不依赖商城实现或管理员Controller。 -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-module-product-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 方案二：实现 order-api 的 AdminShopScope（bar 不被 order 依赖，方向安全） -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-module-order-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 基座框架 -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+        <!-- 会员昵称/头像（跨模块 API） -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-module-member-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 支付通知消息（订单联动发放） -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-module-pay-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 桌位微信小程序码（WxMaService bean 由 server 聚合上下文的 member 侧同款 starter 自动配置提供；
+             bar 内通过 ObjectProvider 可选注入，未配置时不阻断启动） -->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcpkix-jdk15on</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- 单元测试（H2 基建） -->
+        <dependency>
+            <groupId>co.yixiang.boot</groupId>
+            <artifactId>yshop-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

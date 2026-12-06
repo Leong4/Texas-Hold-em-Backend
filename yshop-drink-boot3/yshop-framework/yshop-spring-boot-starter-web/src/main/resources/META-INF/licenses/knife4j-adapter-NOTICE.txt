@@ -1,0 +1,6 @@
+Knife4j Boot 4 / Springdoc 3 compatibility adapter
+Behavior adapted from Knife4j 4.5.0 by xiaoymin and contributors.
+Knife4j: https://github.com/xiaoymin/knife4j
+Licensed under the Apache License, Version 2.0.
+Project adaptation: Set<GroupConfig> API and credentialed CORS origin patterns.
+Original vendor operation customizer and documentation access filters remain in use.

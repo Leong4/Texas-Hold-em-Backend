@@ -1,0 +1,31 @@
+# P0-05｜本地开发环境进度
+
+检查日期：2026-12-06。开发目录为本仓库，禁止连接旧店数据库或导入旧店账号、订单。
+
+## 已准备
+
+- `infra/dev/compose.yml`：独立 MySQL 8、Redis 7，端口仅绑定本机 `13306`、`16379`；新空数据卷导入 `sql/dev/` 下的结构文件。
+- `infra/dev/.env.example`：变量模板；本机 `infra/dev/.env` 已生成随机密码并被 Git 忽略。
+- `yshop-server/src/main/resources/application-local.example.yaml`：服务端本地配置模板；本机副本 `application-local.yaml` 被 Git 忽略。服务端进程需读取 `SOMTOP_DB_PASSWORD`。
+- 从旧 SQL 提取 94 张商城基础表和 21 张酒馆表的**结构**，移除了仓库中的原始演示数据 dump。服务端加密口令改为环境变量读取。这里还不是完整的新店初始化：原有增量 SQL、权限数据、测试门店和账号需要逐项整理。
+- 临时目录 `/tmp/somtop-jdk17/` 已有已校验哈希的 JDK 17；Corepack 已准备 pnpm 8.15.9。它们不是系统级安装，临时目录清理后须重新准备。
+- `infra/dev/smoke.sh`：启动容器后，对独立库做临时表写入/读取，再检查 Redis PING。
+
+## 当前阻塞与验证结果
+
+| 检查 | 结果 |
+| --- | --- |
+| Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
+| 空库 SQL 静态检查 | 94 + 21 个建表语句；结构文件无 INSERT、REPLACE、UPDATE、DELETE。尚未在 MySQL 中执行。 |
+| Docker 容器 | 用户已重启 Docker；此执行环境连接 `~/.docker/run/docker.sock` 返回 `operation not permitted`，无法从这里启动容器或验证读写。 |
+| Java 构建 | JDK 17 可用；Maven 本地缓存缺少 Netty BOM 和 Spring Boot BOM。项目镜像域名和 Maven Central 在 Maven 进程中不可解析；未完成编译。 |
+| 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
+| 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
+
+## 本机运行顺序
+
+1. 确保 Docker Desktop 可用，在仓库根目录运行 `bash infra/dev/smoke.sh`。它只操作 `somtop_dev`，MySQL 检查使用临时表，不会留下演示数据。
+2. 使用 `set -a; source infra/dev/.env; set +a` 将本地数据库密码导入当前 shell。后端在 `yshop-drink-boot3/` 使用 JDK 17 执行 Maven 构建，再启动 `yshop-server` 的 `local` profile。
+3. 整理并按依赖执行剩余增量 SQL，创建全新的测试店铺/管理员/会员后，验证管理端和小程序读写。不要把旧 demo INSERT 原样复制过来。
+
+P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次真实读写检查。目前**未完成**，不能将 Compose 配置检查当作运行联调。

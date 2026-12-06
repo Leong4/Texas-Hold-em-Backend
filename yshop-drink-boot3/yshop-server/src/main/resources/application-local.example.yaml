@@ -1,0 +1,41 @@
+# Copy to application-local.yaml for local development (that file is ignored by git).
+# Load infra/dev/.env into the process environment before starting the server.
+server:
+  port: 48080
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          name: somtop_dev
+          url: jdbc:mysql://127.0.0.1:13306/somtop_dev?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+          username: somtop_dev
+          password: ${SOMTOP_DB_PASSWORD}
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 16379
+      database: 0
+  quartz:
+    auto-startup: false
+
+yshop:
+  web:
+    admin-ui:
+      url: http://127.0.0.1:3000
+  captcha:
+    enable: false
+  member:
+    wechat-miniapp:
+      login-enabled: false
+  pay:
+    wechat-v3:
+      enabled: false
+  access-log:
+    enable: false
+
+justauth:
+  enabled: false

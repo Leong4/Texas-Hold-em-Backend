@@ -1,0 +1,358 @@
+{
+  "pages": [
+    {
+      "path": "pages/shell/shell",
+      "style": {
+        "navigationBarTitleText": "上水RIVER",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light",
+        "navigationStyle": "custom"}
+    },
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "发现",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light"}
+    },
+    {
+      "path": "pages/menu/menu",
+      "style": {
+        "navigationBarTitleText": "菜单",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light"}
+    },    {
+      "path": "pages/ranks/index",
+      "style": {
+        "navigationBarTitleText": "排行榜",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light",
+        "navigationStyle": "custom"
+      }
+    },
+
+    {
+      "path": "pages/order/order",
+      "style": {
+        "navigationBarTitleText": "订单",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light"}
+    },
+    {
+      "path": "pages/mine/mine",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#19090d",
+        "enablePullDownRefresh": true,
+        "backgroundColor": "#19090d",
+        "backgroundColorTop": "#19090d",
+        "backgroundColorBottom": "#19090d",
+        "backgroundTextStyle": "light"}
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages-checkout",
+      "pages": [
+        {
+          "path": "pay/pay",
+          "style": {
+            "navigationBarTitleText": "支付",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "remark/remark",
+          "style": {
+            "navigationBarTitleText": "备注",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "packages/index",
+          "style": {
+            "navigationBarTitleText": "可用优惠券",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages-order",
+      "pages": [
+        {
+          "path": "orders/orders",
+          "style": {
+            "navigationBarTitleText": "历史订单",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "enablePullDownRefresh": true,
+            "onReachBottomDistance": 50,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "orders/detail",
+          "style": {
+            "navigationBarTitleText": "订单详情",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "orders/refund",
+          "style": {
+            "navigationBarTitleText": "退款",
+            "enablePullDownRefresh": false,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationBarTextStyle": "white",
+            "backgroundTextStyle": "light"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages-user",
+      "pages": [
+        {
+          "path": "login/login",
+          "style": {
+            "navigationBarTitleText": "登录",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "login/logout",
+          "style": {
+            "navigationBarTitleText": "退出登录",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationBarTextStyle": "white",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "mine/userinfo",
+          "style": {
+            "navigationBarTitleText": "用户信息",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "mine/content",
+          "style": {
+            "navigationBarTitleText": "内容",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages-bar",
+      "pages": [
+        {
+          "path": "clock/index",
+          "style": {
+            "navigationBarTitleText": "赛场时钟",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "tables/index",
+          "style": {
+            "navigationBarTitleText": "店内牌桌",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "records/index",
+          "style": {
+            "navigationBarTitleText": "资产流水",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "warehouse/index",
+          "style": {
+            "navigationBarTitleText": "仓库",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationBarTextStyle": "white",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "scan/index",
+          "style": {
+            "navigationBarTitleText": "扫码",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "navigationBarBackgroundColor": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "staff/index",
+          "style": {
+            "navigationBarTitleText": "店员工作台",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationStyle": "custom",
+            "enablePullDownRefresh": true,
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "notice/index",
+          "style": {
+            "navigationBarTitleText": "店内活动公告",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationStyle": "custom",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        },
+        {
+          "path": "dealer/index",
+          "style": {
+            "navigationBarTitleText": "工作台",
+            "navigationBarTextStyle": "white",
+            "navigationBarBackgroundColor": "#19090d",
+            "navigationStyle": "custom",
+            "backgroundColor": "#19090d",
+            "backgroundColorTop": "#19090d",
+            "backgroundColorBottom": "#19090d",
+            "backgroundTextStyle": "light"
+          }
+        }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": " ",
+    "navigationBarBackgroundColor": "#19090d",
+    "backgroundColor": "#19090d",
+    "navigationStyle": "custom",
+    "backgroundColorTop": "#19090d",
+    "backgroundColorBottom": "#19090d",
+    "backgroundTextStyle": "light"
+  },
+  "uniIdRouter": {},
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": [
+        "pages-bar"
+      ]
+    },
+    "pages/mine/mine": {
+      "network": "all",
+      "packages": [
+        "pages-user"
+      ]
+    },
+    "pages/menu/menu": {
+      "network": "all",
+      "packages": [
+        "pages-checkout"
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+diff --git a/dist/index.es.js b/dist/index.es.js
+--- a/dist/index.es.js
++++ b/dist/index.es.js
+@@ -1,2 +1,3 @@
++import { sanitizeRichTextHtml, sanitizeRichTextElement, isSafeRichTextUrl, openRichTextLink, decodeRichTextLink, escapeRichTextAttribute } from "@/utils/richTextSafety";
+ /*!
+  * form-create 可视化表单设计器
+@@ -14639,5 +14640,5 @@
+         return y = y.replace(/<(\d)/gm, function(E, C) {
+           return "&lt;" + C;
+-        }), y = y.replace(/<(\/?meta.*?)>/gim, ""), y = T.default(y, x, v), y;
++        }), y = y.replace(/<(\/?meta.*?)>/gim, ""), y = T.default(y, x, v), sanitizeRichTextHtml(y);
+       }
+       o.getPasteHtml = w;
+@@ -16712,4 +16713,5 @@
+               this.execCommand("insertHTML", S);
+             else if (b.insertNode) {
++              S = sanitizeRichTextHtml(S);
+               if (b.deleteContents(), f.default(S).elems.length > 0)
+                 b.insertNode(f.default(S).elems[0]);
+@@ -16723,7 +16725,9 @@
+         }, T.prototype.insertElem = function(S) {
+           var w = this.editor, b = w.selection.getRange();
+-          b != null && b.insertNode && (b.deleteContents(), b.insertNode(S.elems[0]));
++          var safeNode = S.elems[0] && sanitizeRichTextElement(S.elems[0]);
++          b != null && b.insertNode && safeNode && (b.deleteContents(), b.insertNode(safeNode));
+         }, T.prototype.execCommand = function(S, w) {
+-          document.execCommand(S, !1, w);
++          if (S.toLowerCase() === "createlink" && !isSafeRichTextUrl(w)) return;
++          document.execCommand(S, !1, S.toLowerCase() === "inserthtml" ? sanitizeRichTextHtml(w) : w);
+         }, T.prototype.queryCommandValue = function(S) {
+           return document.queryCommandValue(S);
+@@ -16752,5 +16756,5 @@
+           var R = this.editor, O = R.$textElem;
+           if (C == null) {
+-            var B = O.html();
++            var B = sanitizeRichTextHtml(O.html());
+             B = B.replace(/\u200b/gm, ""), B = B.replace(/<p><\/p>/gim, ""), B = B.replace(y.EMPTY_P_LAST_REGEX, ""), B = B.replace(y.EMPTY_P_REGEX, "<p>");
+             var F = B.match(/<(img|br|hr|input)[^>]*>/gi);
+@@ -16759,8 +16763,8 @@
+             }), B;
+           }
+-          C = (0, m.default)(C).call(C), C === "" && (C = y.EMPTY_P), (0, T.default)(C).call(C, "<") !== 0 && (C = "<p>" + C + "</p>"), O.html(C), R.initSelection();
++          C = (0, m.default)(C).call(C), C === "" && (C = y.EMPTY_P), (0, T.default)(C).call(C, "<") !== 0 && (C = "<p>" + C + "</p>"), O.html(sanitizeRichTextHtml(C) || y.EMPTY_P), R.initSelection();
+         }, E.prototype.setJSON = function(C) {
+           var R = M.default(C).children(), O = this.editor, B = O.$textElem;
+-          !R || B.replaceChildAll(R);
++          if (R) B.elems[0].innerHTML = sanitizeRichTextHtml(R.elems.map((node) => node.outerHTML).join(""));
+         }, E.prototype.getJSON = function() {
+           var C = this.editor, R = C.$textElem;
+@@ -16772,5 +16776,5 @@
+             return B = B.replace(/\u200b/gm, ""), B;
+           }
+-          O.text("<p>" + C + "</p>"), R.initSelection();
++          O.text(sanitizeRichTextHtml("<p>" + C + "</p>") || "<p><br></p>"), R.initSelection();
+         }, E.prototype.append = function(C) {
+           var R = this.editor;
+@@ -17091,5 +17095,5 @@
+       function S(v) {
+         var M, y = (0, d.default)(M = v.replace(/<div>/gim, "<p>").replace(/<\/div>/gim, "</p>")).call(M), h = document.createElement("div");
+-        return h.innerHTML = y, h.innerHTML.replace(/<p><\/p>/gim, "");
++        return h.innerHTML = sanitizeRichTextHtml(y), h.innerHTML.replace(/<p><\/p>/gim, "");
+       }
+       function w(v) {
+@@ -17175,5 +17179,5 @@
+         var C = [];
+         (0, f.default)(h).call(h, function(O) {
+-          C.push(O.name + '="' + O.value + '"');
++          C.push(O.name + '="' + O.value.replace(/"/g, '&quot;') + '"');
+         }), C.length > 0 && (E = E + " " + C.join(" "));
+         var R = S.EMPTY_TAGS.has(y);
+@@ -17310,11 +17314,11 @@
+       var m = t(2), T = m.__importDefault(t(3));
+       function S(w, b) {
+-        b === void 0 && (b = document.createElement("div"));
++        b === void 0 && (b = document.createElement("template").content.ownerDocument.createElement("div"));
+         var g = b;
+         return (0, f.default)(w).call(w, function(x) {
+           var v;
+-          if (typeof x == "string" && (v = document.createTextNode(x)), (0, u.default)(x) === "object") {
++          if (typeof x == "string" && (v = g.ownerDocument.createTextNode(x)), (0, u.default)(x) === "object") {
+             var M;
+-            v = document.createElement(x.tag), (0, f.default)(M = x.attrs).call(M, function(y) {
++            v = g.ownerDocument.createElement(x.tag), (0, f.default)(M = x.attrs).call(M, function(y) {
+               T.default(v).attr(y.name, y.value);
+             }), x.children && x.children.length > 0 && S(x.children, v.getRootNode());
+@@ -17661,4 +17665,5 @@
+         }
+         function z(U, H) {
++          if (!isSafeRichTextUrl(H)) return !1;
+           var $ = g.config.linkCheck(U, H);
+           if ($ !== void 0) {
+@@ -17679,5 +17684,5 @@
+                             type="text"
+                             class="block"
+-                            value="` + x + `"
++                            value="` + escapeRichTextAttribute(x) + `"
+                             placeholder="` + g.i18next.t("menus.panelMenus.link.\u94FE\u63A5\u6587\u5B57") + `"/>
+                         </td>
+@@ -17686,5 +17691,5 @@
+                             type="text"
+                             class="block"
+-                            value="` + v + `"
++                            value="` + escapeRichTextAttribute(v) + `"
+                             placeholder="` + g.i18next.t("\u5982") + ` https://..."/>
+                         </td>
+@@ -17802,5 +17807,5 @@
+           var M = [{ $elem: f.default("<span>" + w.i18next.t("menus.panelMenus.link.\u67E5\u770B\u94FE\u63A5") + "</span>"), onClick: function(h, E) {
+             var C = E.attr("href");
+-            return window.open(C, "_target"), !0;
++            return openRichTextLink(C), !0;
+           } }, { $elem: f.default("<span>" + w.i18next.t("menus.panelMenus.link.\u53D6\u6D88\u94FE\u63A5") + "</span>"), onClick: function(h, E) {
+             var C, R;
+@@ -18701,5 +18706,5 @@
+           } }), M.attr("data-href") && y.push({ $elem: f.default("<span>" + g("\u67E5\u770B\u94FE\u63A5") + "</span>"), onClick: function(E, C) {
+             var R = C.attr("data-href");
+-            return R && (R = decodeURIComponent(R), window.open(R, "_target")), !0;
++            return openRichTextLink(decodeRichTextLink(R)), !0;
+           } }), b = new m.default(w, M, y), b.create();
+         }
+@@ -20060,5 +20065,5 @@
+         y == null ? (F = M.children(), M.append(R).append(O), R.css("background-color", w.toolbarBgColor).css("border", w.border).css("border-bottom", w.toolbarBottomBorder), O.css("border", w.border).css("border-top", "none").css("height", E + "px")) : (M.append(R), z = f.default(y).children(), f.default(y).append(O), F = O.children()), B = f.default("<div></div>"), B.attr("contenteditable", "true").css("width", "100%").css("height", "100%");
+         var I, U = x.config.placeholder;
+-        U !== S.default.placeholder ? I = f.default("<div>" + U + "</div>") : I = f.default("<div>" + C.t(U) + "</div>"), I.addClass("placeholder"), F && F.length ? (B.append(F), I.hide()) : B.append(f.default(T.EMPTY_P)), z && z.length && (B.append(z), I.hide()), O.append(B), O.append(I), R.addClass("w-e-toolbar").css("z-index", x.zIndex.get("toolbar")), O.addClass("w-e-text-container"), O.css("z-index", x.zIndex.get()), B.addClass("w-e-text");
++        U !== S.default.placeholder ? I = f.default("<div>" + sanitizeRichTextHtml(U) + "</div>") : I = f.default("<div>" + sanitizeRichTextHtml(C.t(U)) + "</div>"), I.addClass("placeholder"), F && F.length ? (B.append(F), I.hide()) : B.append(f.default(T.EMPTY_P)), z && z.length && (B.append(z), I.hide()), O.append(B), O.append(I), R.addClass("w-e-toolbar").css("z-index", x.zIndex.get("toolbar")), O.addClass("w-e-text-container"), O.css("z-index", x.zIndex.get()), B.addClass("w-e-text");
+         var H = m.getRandom("toolbar-elem");
+         R.attr("id", H);
+@@ -20705,5 +20710,5 @@
+         var w = !1, b, g;
+         S.txt.eventHooks.changeEvents.push(function() {
+-          w && (0, d.default)(b).call(b, ".w-e-content-preview").html(S.$textElem.html());
++          w && (0, d.default)(b).call(b, ".w-e-content-preview").html(sanitizeRichTextHtml(S.$textElem.html()));
+         });
+         function x() {

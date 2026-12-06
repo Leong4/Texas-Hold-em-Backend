@@ -1,0 +1,25 @@
+# External production overlay template only; this file is outside Spring's classpath.
+# Replace empty environment placeholders through the approved secret/runtime injection path.
+wx:
+  miniapp:
+    appid: ${YSHOP_MP_APP_ID:wx834927bdc3a49fac}
+    secret: ${YSHOP_MP_APP_SECRET:}
+
+yshop:
+  member:
+    wechat-miniapp:
+      login-enabled: ${YSHOP_MP_LOGIN_ENABLED:false}
+  pay:
+    wechat-v3:
+      enabled: ${YSHOP_WECHATPAY_V3_ENABLED:false}
+      # Shares the mini-program identity; do not configure a second payment AppID.
+      app-id: ${YSHOP_MP_APP_ID:wx834927bdc3a49fac}
+      merchant-id: ${YSHOP_WECHATPAY_MERCHANT_ID:}
+      merchant-serial-number: ${YSHOP_WECHATPAY_MERCHANT_SERIAL:}
+      private-key-pem: ${YSHOP_WECHATPAY_PRIVATE_KEY_PEM:}
+      api-v3-key: ${YSHOP_WECHATPAY_API_V3_KEY:}
+      public-key-id: ${YSHOP_WECHATPAY_PUBLIC_KEY_ID:}
+      public-key-pem: ${YSHOP_WECHATPAY_PUBLIC_KEY_PEM:}
+      notify-base-url: ${YSHOP_WECHATPAY_NOTIFY_BASE_URL:https://shangshui.online}
+      # Reserved for the site's own return flow; never sent as a JSAPI request field.
+      return-url: ${YSHOP_WECHATPAY_RETURN_URL:https://shangshui.online/}

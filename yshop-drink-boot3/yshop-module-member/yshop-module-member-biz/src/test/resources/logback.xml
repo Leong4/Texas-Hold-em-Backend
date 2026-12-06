@@ -1,0 +1,4 @@
+<configuration>
+    <!-- 引用 Spring Boot 的 logback 基础配置（含控制台 appender，root=INFO） -->
+    <include resource="org/springframework/boot/logging/logback/base.xml" />
+</configuration>

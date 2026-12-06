@@ -1,0 +1,357 @@
+.river-app {
+  --ink: #19090d;
+  --panel: #291018;
+  --gold: #f1d99a;
+  --muted: #c3a794;
+  --line: #69412f;
+  /* v2 八色令牌兜底（与 config/brand-theme.js 同源；brandStyle 内联变量在同元素上优先） */
+  --wine-deep: #4b101e;
+  --crimson: #8f2024;
+  --accent-light: #c44725;
+  --amber: #d8883e;
+  --copper-orange: #b97446;
+  --grain-line: rgba(185,133,80,.26);
+  color: var(--gold);
+  /* v2 光感底色：顶部/左上琥珀光晕 → 落日红橙 → 浓绛红 → 深酒红 → 夜幕黑红，同色温连续渐变（radial+linear 组合） */
+  background: var(--page-glow,
+    radial-gradient(88% 36% at 20% -6%, rgba(216,136,62,.48) 0%, rgba(216,136,62,.16) 46%, rgba(216,136,62,0) 74%),
+    radial-gradient(120% 44% at 78% -10%, rgba(196,71,37,.36) 0%, rgba(196,71,37,0) 68%),
+    linear-gradient(180deg, #93242a 0%, #8f2024 14%, #70181f 32%, #4b101e 52%, #330f18 74%, #19090d 100%));
+  background-color: var(--ink);
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  box-sizing: border-box;
+}
+
+/* ---- v2 光感部件：深酒红光感卡片 / 细金蚀刻线 / 牌桌椭圆线框 ---- */
+
+/* 深酒红面板 + 暗铜金细边 + 左上光晕（留白 = 酒红底面，非白色） */
+.river-card {
+  position: relative;
+  background:
+    radial-gradient(120% 100% at 12% 0%, rgba(216,136,62,.16) 0%, rgba(216,136,62,0) 54%),
+    var(--wine-deep, #4b101e);
+  border: 1px solid var(--grain-line, rgba(185,133,80,.26));
+  border-radius: var(--brand-card-radius, 12px);
+  box-shadow: 0 12px 28px rgba(25, 9, 13, 0.35);
+}
+
+/* 细金分隔线（暖米金渐隐蚀刻线，两端淡出） */
+.river-etch-line {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, rgba(241,217,154,0) 0%, rgba(241,217,154,.42) 16%, rgba(241,217,154,.42) 84%, rgba(241,217,154,0) 100%);
+}
+
+/* 椭圆线框（牌桌轮廓）：需显式宽高，暗铜金细边 + 内侧同色微光圈 */
+.river-oval {
+  border: 1px solid var(--copper, #b98550);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(185,133,80,.24);
+}
+
+/* #ifndef MP-WEIXIN */
+.river-app * {
+  box-sizing: border-box;
+}
+
+.river-app button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.river-app button::after {
+  border: 0;
+}
+
+.river-app button:focus-visible {
+  outline: 2px solid var(--highlight,#d8883e);
+  outline-offset: 3px;
+}
+
+.river-app button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* #endif */
+
+/* #ifdef MP-WEIXIN */
+.river-app .river-box {
+  box-sizing: border-box;
+}
+
+.river-app .river-button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.river-app .river-button::after {
+  border: 0;
+}
+
+.river-app .river-button:focus-visible {
+  outline: 2px solid var(--highlight,#d8883e);
+  outline-offset: 3px;
+}
+
+.river-app .river-button--disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* #endif */
+
+.river-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 22px 12px;
+  padding-top: calc(18px + env(safe-area-inset-top));
+  min-height: 70px;
+}
+
+/* #ifdef MP-WEIXIN */
+.river-app .river-header {
+  padding-top: 18px;
+  padding-right: 118px;
+}
+/* #endif */
+
+.river-logo {
+  width: 146px;
+  height: 44px;
+  object-fit: contain;
+  filter: var(--brand-logo-filter,invert(1) sepia(0.45));
+  mix-blend-mode: var(--brand-logo-blend,screen);
+}
+
+.river-app .shop-button {
+  max-width: 150px;
+  min-height: 44px;
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.river-app .shop-button--static {
+  cursor: default;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--price,#d2a572);
+  display: block;
+}
+
+/* 苹果连续曲率（squircle）近似：SVG 超椭圆 mask（fluid，角部过渡无突变）。
+   用法：元素加 .squircle 类；不支持 mask 的环境自动回退到原 border-radius。 */
+.squircle {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 243 243' preserveAspectRatio='none'%3E%3Cpath d='M122 0C187 0 210 9 233 26C243 34 243 46 243 122C243 187 234 210 217 233C209 243 197 243 122 243C57 243 34 234 11 217C1 209 1 197 1 122C1 57 10 34 27 11C35 1 47 0 122 0Z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 243 243' preserveAspectRatio='none'%3E%3Cpath d='M122 0C187 0 210 9 233 26C243 34 243 46 243 122C243 187 234 210 217 233C209 243 197 243 122 243C57 243 34 234 11 217C1 209 1 197 1 122C1 57 10 34 27 11C35 1 47 0 122 0Z' fill='%23000'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.river-content {
+  padding: 8px 24px 34px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 8 的倍数节奏（16px=32rpx 顶部、12px=24rpx 底部） */
+  margin: 16px 0 12px;
+  gap: 12px;
+}
+
+.river-app .text-button {
+  font-size: 12px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.section-title {
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  display: block;
+}
+
+.small {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  line-height: 1.7;
+}
+
+.notice {
+  background: var(--selected,#391620);
+  border-left: 2px solid var(--copper,#b98550);
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* 8 的倍数节奏：与上下内容各 16px（32rpx） */
+  margin: 16px 0;
+  border-radius: 10px;
+}
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 8 的倍数节奏（24px=48rpx） */
+  padding: 24px 0;
+}
+
+.page-title {
+  font-size: 32px;
+  letter-spacing: 3px;
+}
+
+.empty {
+  padding: 48px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  font-size: 16px;
+}
+
+.empty-symbol {
+  font-size: 46px;
+  color: var(--copper,#b98550);
+}
+
+.river-app .primary-button {
+  min-height: 48px;
+  background: var(--accent,#8f3225);
+  color: var(--gold,#f1d99a);
+  padding: 12px 32px;
+  text-align: center;
+  margin-top: 12px;
+  border-radius:var(--brand-button-radius,10px);
+}
+
+.ticket-row,
+.coupon-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  background: var(--panel,#291018);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.river-app .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  text-align: center;
+  font-size: 25px;
+  /* 微信原生 button 默认白底（2026-11-10 店主反馈：返回主界面刷新键处白底）→ 显式透明 */
+  background: transparent;
+  border: none;
+  color: var(--gold, #f1d99a);
+}
+
+/* 头部返回键（2026-11-11 店主反馈：太小且未与右侧胶囊对齐）→ 40x40 铜描边实体键，
+   行位置由 BarPage 传入的胶囊顶偏移对齐（navPadTop → header padding-top）。 */
+.river-app .river-header .icon-button.river-header-back {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(185, 133, 80, 0.45);
+  border-radius: 12px;
+  background: rgba(185, 133, 80, 0.08);
+  box-shadow: inset 0 1px 0 rgba(241, 217, 154, 0.09);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--gold, #f1d99a);
+}
+.river-app .river-header .icon-button.river-header-back:active {
+  background: rgba(185, 133, 80, 0.18);
+}
+
+@media (min-width: 650px) {
+  .river-header {
+    max-width: 768px;
+    margin: auto;
+  }
+}
+
+/* #ifndef MP-WEIXIN */
+@media (prefers-reduced-motion: reduce) {
+  .river-app * {
+    scroll-behavior: auto;
+  }
+}
+/* #endif */
+
+/* #ifdef MP-WEIXIN */
+/* 自定义毛玻璃 Dock（tabBar.custom=true）后原生栏位消失，内容区让出高度 */
+.river-content {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river-app .river-sheet {
+    scroll-behavior: auto;
+  }
+}
+/* #endif */
+
+/* Only opacity changes: fixed carts and seat geometry keep their containing blocks. */
+@keyframes river-route-enter-a { from { opacity: .78; } to { opacity: 1; } }
+@keyframes river-route-enter-b { from { opacity: .78; } to { opacity: 1; } }
+.river-app > .river-content,
+.river-app > .river-hero { animation: river-route-enter-a 180ms ease-out; }
+.river-app--enter-alt > .river-content,
+.river-app--enter-alt > .river-hero { animation-name: river-route-enter-b; }
+@media (prefers-reduced-motion: reduce) {
+  .river-app > .river-content,
+  .river-app > .river-hero { animation: none; }
+}

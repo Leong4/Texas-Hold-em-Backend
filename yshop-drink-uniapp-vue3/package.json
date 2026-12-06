@@ -1,0 +1,42 @@
+{
+  "name": "yshop-miniapp",
+  "version": "1.2.0",
+  "scripts": {
+    "build:mp-weixin": "uni build -p mp-weixin"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030420261029002",
+    "@dcloudio/uni-components": "3.0.0-5030420261029002",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5030420261029002",
+    "pinia": "^2.1.6",
+    "vue": "3.5.44",
+    "weixin-js-sdk": "^1.6.3",
+    "vue-i18n": "11.4.14"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
+    "@dcloudio/uni-stacktracey": "3.0.0-5030420261029002",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
+    "less": "^4.9.1",
+    "sass": "~1.78.0",
+    "vite": "6.4.5"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "body-parser": "1.20.9",
+    "jpeg-js": "0.4.4",
+    "path-to-regexp": "0.1.13",
+    "postcss": "8.5.32",
+    "source-map-js": "1.2.2",
+    "ws": "8.22.1",
+    "vue": "$vue",
+    "@vue/server-renderer": "3.5.44",
+    "vue-i18n": "$vue-i18n",
+    "@intlify/core-base": "11.4.14",
+    "@intlify/shared": "11.4.14",
+    "@intlify/message-compiler": "11.4.14",
+    "@intlify/vue-devtools": "9.14.5",
+    "vite": "$vite"
+  }
+}

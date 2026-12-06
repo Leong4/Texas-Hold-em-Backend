@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: somtop_dev
+      MYSQL_USER: somtop_dev
+      MYSQL_PASSWORD: ${SOMTOP_DB_PASSWORD:?Set SOMTOP_DB_PASSWORD in the local .env}
+      MYSQL_ROOT_PASSWORD: ${SOMTOP_DB_ROOT_PASSWORD:?Set SOMTOP_DB_ROOT_PASSWORD in the local .env}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - somtop_mysql_data:/var/lib/mysql
+      - ../../yshop-drink-boot3/sql/dev/base-schema.sql:/docker-entrypoint-initdb.d/01-base-schema.sql:ro
+      - ../../yshop-drink-boot3/sql/dev/bar-schema.sql:/docker-entrypoint-initdb.d/02-bar-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - somtop_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  somtop_mysql_data:
+  somtop_redis_data:

@@ -1,0 +1,17 @@
+// Opt-in presentation wrapper. Third-party isolated components get explicit color props.
+.brand-page {
+  min-height: 100vh;
+  background: var(--ink, #19090d);
+  color: var(--gold, #f1d99a);
+  box-sizing: border-box;
+  .bg-white, .bg-base { background-color: var(--panel, #291018); }
+  .bg-primary { background-color: var(--accent, #8f3225); }
+  .text-color-base, .text-base, .text-dark { color: var(--gold, #f1d99a); }
+  .text-color-assist, .text-assist, .text-muted, .text-light-muted { color: var(--muted, #c3a794); }
+  .text-color-primary, .text-color-warning { color: var(--gold, #f1d99a); }
+  .text-color-white { color: var(--gold, #f1d99a); }
+  button[type='primary'] { background-color: var(--accent, #8f3225); color: var(--gold, #f1d99a); border-radius: var(--brand-button-radius, 10px); }
+  button[plain] { background: transparent; color: var(--gold, #f1d99a); border-color: var(--line, #69412f); }
+  button[disabled] { opacity: .5; }
+  button:focus-visible { outline: 2px solid var(--gold, #f1d99a); outline-offset: 2px; }
+}

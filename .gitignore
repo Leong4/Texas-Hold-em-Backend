@@ -1,0 +1,26 @@
+# macOS / development tools
+.DS_Store
+._*
+.idea/
+.vscode/
+*.log
+
+# Local environment and credentials; commit sanitized *.example templates only.
+**/.env
+**/.env.*
+!**/.env.example
+**/docker.env
+**/application-dev.yaml
+**/application-local.yaml
+SECRETS.txt
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+
+# Build artifacts
+**/target/
+**/node_modules/
+**/dist/
+**/.vite/
+**/unpackage/
