@@ -28,6 +28,9 @@ wx:
   miniapp:
     appid: somtop-local-disabled
     secret: somtop-local-disabled
+  mp:
+    app-id: somtop-local-disabled
+    secret: somtop-local-disabled
 
 yshop:
   web:
