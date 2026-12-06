@@ -22,6 +22,13 @@ spring:
   quartz:
     auto-startup: false
 
+# The WxJava starter still creates its service when local member login is disabled.
+# A non-empty local AppID prevents its config map from failing at startup.
+wx:
+  miniapp:
+    appid: somtop-local-disabled
+    secret: somtop-local-disabled
+
 yshop:
   web:
     admin-ui:
