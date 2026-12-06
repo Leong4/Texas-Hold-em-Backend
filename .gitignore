@@ -4,6 +4,7 @@
 .idea/
 .vscode/
 *.log
+LOG_FILE_IS_UNDEFINED
 
 # Local environment and credentials; commit sanitized *.example templates only.
 **/.env

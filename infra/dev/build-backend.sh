@@ -10,9 +10,9 @@ else
   export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 fi
 [[ -x "$JAVA_HOME/bin/java" ]] || { echo 'JDK 17 not found' >&2; exit 1; }
-java_version="$("$JAVA_HOME/bin/java" -version 2>&1 | head -n 1)"
+java_version="$("$JAVA_HOME/bin/java" -version 2>&1)"
 [[ "$java_version" == *'"17.'* ]] || { echo "Expected JDK 17, got: $java_version" >&2; exit 1; }
-echo "$java_version"
+printf '%s\n' "$java_version" | grep -m 1 'version "17\.'
 
 cd "$repo_dir/yshop-drink-boot3"
 mvn -B -ntp -pl yshop-server -am -DskipTests package

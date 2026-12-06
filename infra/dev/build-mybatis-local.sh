@@ -12,7 +12,8 @@ if [[ -x "$temporary_jdk/bin/java" ]]; then
 else
   export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 fi
-[[ "$("$JAVA_HOME/bin/java" -version 2>&1 | head -n 1)" == *'"17.'* ]] || {
+java_version="$("$JAVA_HOME/bin/java" -version 2>&1)"
+[[ "$java_version" == *'version "17.'* ]] || {
   echo 'JDK 17 is required' >&2; exit 1;
 }
 

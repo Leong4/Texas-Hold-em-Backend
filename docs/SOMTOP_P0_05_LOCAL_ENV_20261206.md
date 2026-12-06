@@ -23,7 +23,7 @@
 | Compose 配置 | `docker compose --env-file infra/dev/.env -f infra/dev/compose.yml config -q` 通过。 |
 | 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移，无失败状态；尚未创建测试账号或验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
-| Java 构建 | 本地 MyBatis 构建并安装成功；用户关闭 VPN 后 `yshop-server` 全部 55 模块 `BUILD SUCCESS`，可执行 jar 已生成。本执行环境尝试启动时 Java 进程连接 Redis socket 被沙盒拒绝；需从用户终端启动并核对应用日志。 |
+| Java 构建 | 本地 MyBatis 构建并安装成功；用户关闭 VPN 后 `yshop-server` 全部 55 模块 `BUILD SUCCESS`，可执行 jar 已生成。用户终端首次启动在 WxJava/Gson 反射读取 `java.io.File.path` 时失败；本地启动脚本已加入 JDK 17 所需的 `--add-opens`，待复验。本执行环境自身仍无法让 Java 连接 Redis socket。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
 | 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
 
