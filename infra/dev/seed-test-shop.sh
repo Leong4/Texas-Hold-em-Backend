@@ -20,12 +20,13 @@ db_query() {
 [[ "$(db_query "SELECT COUNT(*) FROM somtop_dev_schema_migration WHERE state='applied';")" == 8 ]] || {
   echo 'Core migrations must be applied before seeding' >&2; exit 1;
 }
-[[ "$(db_query 'SELECT (SELECT COUNT(*) FROM system_users)+(SELECT COUNT(*) FROM system_role)+(SELECT COUNT(*) FROM yshop_user)+(SELECT COUNT(*) FROM yshop_store_shop)+(SELECT COUNT(*) FROM bar_shop)+(SELECT COUNT(*) FROM bar_table)+(SELECT COUNT(*) FROM bar_seat);')" == 0 ]] || {
+[[ "$(db_query 'SELECT (SELECT COUNT(*) FROM system_users)+(SELECT COUNT(*) FROM system_role)+(SELECT COUNT(*) FROM system_oauth2_client)+(SELECT COUNT(*) FROM yshop_user)+(SELECT COUNT(*) FROM yshop_store_shop)+(SELECT COUNT(*) FROM bar_shop)+(SELECT COUNT(*) FROM bar_table)+(SELECT COUNT(*) FROM bar_seat);')" == 0 ]] || {
   echo 'Test data or other data already exists; refusing to seed' >&2; exit 1;
 }
 
 admin_password="$(openssl rand -hex 8)"
 member_password="$(openssl rand -hex 8)"
+oauth_secret="$(openssl rand -hex 24)"
 admin_hash="$(printf '%s\n' "$admin_password" | htpasswd -niB -C 10 somtopadmin | cut -d: -f2)"
 member_hash="$(printf '%s\n' "$member_password" | htpasswd -niB -C 10 somtop_member | cut -d: -f2)"
 [[ "$admin_hash" == \$2* && "$member_hash" == \$2* ]] || { echo 'BCrypt hashing failed' >&2; exit 1; }
@@ -39,6 +40,12 @@ VALUES ('somtopadmin','$admin_hash','Local Admin',0,1);
 SET @test_admin_id = LAST_INSERT_ID();
 INSERT INTO system_user_role (user_id,role_id,tenant_id)
 VALUES (@test_admin_id,@test_role_id,1);
+INSERT INTO system_oauth2_client
+  (client_id,secret,name,logo,status,access_token_validity_seconds,
+   refresh_token_validity_seconds,redirect_uris,authorized_grant_types,scopes)
+VALUES
+  ('default','$oauth_secret','Local Test Login','',0,7200,2592000,
+   '[]','[\"password\",\"refresh_token\"]','[]');
 INSERT INTO system_role_menu (role_id,menu_id,tenant_id)
 SELECT @test_role_id,id,1 FROM system_menu WHERE deleted=b'0';
 INSERT INTO yshop_user (username,mobile,password,nickname,real_name,status,tenant_id,login_type)
