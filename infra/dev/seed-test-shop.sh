@@ -26,7 +26,7 @@ db_query() {
 
 admin_password="$(openssl rand -hex 8)"
 member_password="$(openssl rand -hex 8)"
-admin_hash="$(printf '%s\n' "$admin_password" | htpasswd -niB -C 10 somtop_admin | cut -d: -f2)"
+admin_hash="$(printf '%s\n' "$admin_password" | htpasswd -niB -C 10 somtopadmin | cut -d: -f2)"
 member_hash="$(printf '%s\n' "$member_password" | htpasswd -niB -C 10 somtop_member | cut -d: -f2)"
 [[ "$admin_hash" == \$2* && "$member_hash" == \$2* ]] || { echo 'BCrypt hashing failed' >&2; exit 1; }
 
@@ -35,7 +35,7 @@ INSERT INTO system_role (name,code,sort,data_scope,status,type,remark,tenant_id)
 VALUES ('Local Admin','super_admin',1,1,0,1,'somtop_dev only',1);
 SET @test_role_id = LAST_INSERT_ID();
 INSERT INTO system_users (username,password,nickname,status,tenant_id)
-VALUES ('somtop_admin','$admin_hash','Local Admin',0,1);
+VALUES ('somtopadmin','$admin_hash','Local Admin',0,1);
 SET @test_admin_id = LAST_INSERT_ID();
 INSERT INTO system_user_role (user_id,role_id,tenant_id)
 VALUES (@test_admin_id,@test_role_id,1);
@@ -65,7 +65,7 @@ SELECT CONCAT('admin=',@test_admin_id,' member=',@test_member_id,
 "
 
 umask 077
-printf 'SOMTOP_TEST_ADMIN_USERNAME=somtop_admin\nSOMTOP_TEST_ADMIN_PASSWORD=%s\nSOMTOP_TEST_MEMBER_MOBILE=19900000002\nSOMTOP_TEST_MEMBER_PASSWORD=%s\n' \
+printf 'SOMTOP_TEST_ADMIN_USERNAME=somtopadmin\nSOMTOP_TEST_ADMIN_PASSWORD=%s\nSOMTOP_TEST_MEMBER_MOBILE=19900000002\nSOMTOP_TEST_MEMBER_PASSWORD=%s\n' \
   "$admin_password" "$member_password" > "$credentials"
 echo "Local test credentials saved to $credentials (git-ignored, mode 0600)."
 echo 'These are API test accounts only. Mini-program WeChat login is disabled in the local profile.'
