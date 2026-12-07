@@ -18,6 +18,7 @@
 - `infra/dev/smoke-api.py`：从被忽略的 `.env.test` 读取测试账号，验证管理员、会员密码登录及九座桌读取；默认创建、读取并清理一张随机临时桌。输出不包含密码和令牌；`--read-only` 仅检查登录与读取。
 - `infra/dev/repair-test-admin.sh`：仅在独立开发库中，将早期种子脚本生成的不合法管理员账号 `somtop_admin` 改为 `somtopadmin`，并同步修改被忽略的 `.env.test`；密码及角色不变，可重复运行。
 - `infra/dev/seed-local-oauth-client.sh`：为已经建好的本地测试库补 `client_id=default` 的 OAuth2 客户端，管理员和会员密码登录都依赖它；存在其他同名客户端时停止，不覆盖。新建测试库由 `seed-test-shop.sh` 同步创建。
+- `infra/dev/repair-test-member.sh`：仅对当前独立开发库的指定测试会员 13 将 `status=1` 改为 `0`；新种子脚本已按启用状态创建会员，密码和身份不变。
 - `infra/dev/build-mybatis-local.sh`：当 Maven 提示缺失 `3.5.19-river-ognl3.4.16` 时，优先使用已核对提交号的 `/tmp/somtop-mybatis-3.5.19` 源码缓存（本机 GitHub clone 曾超时），否则克隆官方标签；构建带 OGNL 3.4.16 的本地 shaded jar，再重新运行后端构建。临时上游源码或本地 jar 不提交仓库。
 
 ## 当前阻塞与验证结果
@@ -28,7 +29,7 @@
 | 空库 SQL 与数据库 | 用户在本机运行 `bash infra/dev/smoke.sh`，报告 MySQL/Redis 均 Healthy，基础表实际安装 115 张，MySQL 临时表读写 OK，Redis PONG。随后 `bash infra/dev/migrate-core.sh --apply` 完成全部八项迁移；已创建本地测试账号和门店，尚未验证业务 API。 |
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
 | Java 构建与启动 | 用户终端已出现 `Started YshopServerApplication`、“项目启动成功”和“手机号登录 schema 自检通过”。Netty DNS 回退与 Redisson 过时提示不阻塞启动。此执行环境无法连接用户本机服务端口，业务 API 联调脚本需在用户终端运行。 |
-| 业务 API | 用户本机修正测试管理员账号后，登录继续报 `OAuth2 客户端不存在`：基础结构没有 `default` 客户端数据。已补本地种子和现有库修复脚本，待本机执行后复验。 |
+| 业务 API | 用户本机已补 `default` OAuth2 客户端，管理员登录成功（ID 127）。会员密码登录返回“账号被禁用”：种子会员曾使用 `status=1`，登录枚举为 `0=启用`；已修正未来种子并备好当前库的受限修复脚本，待复验。 |
 | 管理端依赖 | pnpm 8.15.9 可用；锁文件正常，缓存缺包，npm tarball 下载超时；未完成构建。 |
 | 小程序依赖 | 项目缺少 pnpm 锁文件；Corepack 试图解析不可用的 pnpm 版本；未完成依赖安装和构建。 |
 
@@ -40,6 +41,7 @@
 4. 后端已启动成功；用户已执行新店会员登录结构迁移，并确认启动自检通过。
 5. 对先前创建的本地测试账号执行一次 `bash infra/dev/repair-test-admin.sh`；无需重建数据库或后端。
 6. 对先前创建的本地测试库执行 `bash infra/dev/seed-local-oauth-client.sh`，补齐登录所需的 OAuth2 客户端，不需要重启后端。
-7. 保持后端运行，在另一个终端执行 `python3 infra/dev/smoke-api.py` 验证管理员与会员密码登录、门店桌座读取和受控写入。若只想先读，传 `--read-only`。不要把旧 demo INSERT 原样复制过来。
+7. 对当前本地测试库执行 `bash infra/dev/repair-test-member.sh` 激活原测试会员 13，不需要重启后端。
+8. 保持后端运行，在另一个终端执行 `python3 infra/dev/smoke-api.py` 验证管理员与会员密码登录、门店桌座读取和受控写入。若只想先读，传 `--read-only`。不要把旧 demo INSERT 原样复制过来。
 
 P0-05 完成标准仍是后端和两端能访问同一测试店铺、至少一次业务读写检查。目前**基础服务、数据库读写、增量迁移和服务启动已通过；业务 API 与两端联调未完成**。

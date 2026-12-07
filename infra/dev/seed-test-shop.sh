@@ -49,7 +49,7 @@ VALUES
 INSERT INTO system_role_menu (role_id,menu_id,tenant_id)
 SELECT @test_role_id,id,1 FROM system_menu WHERE deleted=b'0';
 INSERT INTO yshop_user (username,mobile,password,nickname,real_name,status,tenant_id,login_type)
-VALUES ('somtop_member','19900000002','$member_hash','Local Member','Local Member',1,1,'h5');
+VALUES ('somtop_member','19900000002','$member_hash','Local Member','Local Member',0,1,'h5');
 SET @test_member_id = LAST_INSERT_ID();
 INSERT INTO yshop_store_shop
   (name,mobile,images,address,address_map,start_time,end_time,lng,lat,status,admin_id)
