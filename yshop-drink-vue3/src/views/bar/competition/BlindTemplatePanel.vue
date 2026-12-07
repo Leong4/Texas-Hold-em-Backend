@@ -238,6 +238,10 @@ import type { ClockLevelVO, ClockTemplateVO } from '@/api/bar/clock'
 import { getTables } from '@/api/bar/tables'
 
 const { shopId, hasPermission } = useBarContext()
+const currentShopId = () => {
+  if (!shopId.value) throw new Error('请先选择门店')
+  return shopId.value
+}
 const writesBlocked = computed(() => !hasPermission('bar:clock:template:create')
   && !hasPermission('bar:clock:session:update'))
 
@@ -296,7 +300,7 @@ const newLevel = (small = 100, big = 200): ClockLevelVO => ({
 const openEditor = async (row: ClockTemplateVO | null) => {
   editorError.value = ''
   if (row) {
-    const full = await api.getClockTemplate(shopId.value, row.id)
+    const full = await api.getClockTemplate(currentShopId(), row.id)
     editorForm.value = {
       id: full.id, version: full.version, code: full.code, name: full.name,
       autoAdvance: full.autoAdvance,
@@ -372,13 +376,13 @@ const saveTemplate = async () => {
     }))
     if (editorForm.value.id) {
       await api.updateClockTemplate({
-        shopId: shopId.value, id: editorForm.value.id, name: editorForm.value.name,
+        shopId: currentShopId(), id: editorForm.value.id, name: editorForm.value.name,
         autoAdvance: editorForm.value.autoAdvance, levels,
       })
       notice.value = '模板已更新（版本 +1），进行中场次不受影响。'
     } else {
       await api.createClockTemplate({
-        shopId: shopId.value, code: editorForm.value.code.trim(), name: editorForm.value.name,
+        shopId: currentShopId(), code: editorForm.value.code.trim(), name: editorForm.value.name,
         autoAdvance: editorForm.value.autoAdvance, levels,
       })
       notice.value = '模板已创建并启用。'
@@ -392,14 +396,14 @@ const saveTemplate = async () => {
 
 const toggleStatus = async (row: ClockTemplateVO) => {
   const next = row.status === 1 ? 2 : 1
-  await api.setClockTemplateStatus(shopId.value, row.id, next as 1 | 2)
+  await api.setClockTemplateStatus(currentShopId(), row.id, next as 1 | 2)
   await reload()
 }
 
 const copyTemplate = async (row: ClockTemplateVO) => {
-  const full = await api.getClockTemplate(shopId.value, row.id)
+  const full = await api.getClockTemplate(currentShopId(), row.id)
   await api.createClockTemplate({
-    shopId: shopId.value,
+    shopId: currentShopId(),
     code: `${row.code}_copy${Math.random().toString(36).slice(2, 5)}`.slice(0, 32),
     name: `${row.name}（副本）`,
     autoAdvance: full.autoAdvance,
@@ -411,7 +415,7 @@ const copyTemplate = async (row: ClockTemplateVO) => {
 
 const removeTemplate = async (row: ClockTemplateVO) => {
   await ElMessageBox.confirm(`删除模板「${row.name}」？被进行中场次引用时将被拒绝。`, '删除确认', { type: 'warning' })
-  await api.deleteClockTemplate(shopId.value, row.id)
+  await api.deleteClockTemplate(currentShopId(), row.id)
   await reload()
 }
 
@@ -436,7 +440,7 @@ const issuePairCode = async () => {
   pairBusy.value = true
   try {
     const created = await api.createClockPairCode({
-      shopId: shopId.value, tableId: pairForm.value.tableId,
+      shopId: currentShopId(), tableId: pairForm.value.tableId,
       deviceName: pairForm.value.deviceName || table?.name,
     })
     pairCode.value = created.code
@@ -464,7 +468,7 @@ const unbind = async (row: api.ClockDeviceVO) => {
   await ElMessageBox.confirm(
     `解绑「${row.tableName || row.tableCode || row.deviceNo}」？电视端令牌立即失效，需重新配对。`, '解绑确认',
     { type: 'warning' })
-  await api.unbindClockDevice(shopId.value, row.id)
+  await api.unbindClockDevice(currentShopId(), row.id)
   await loadDevices()
 }
 
@@ -472,7 +476,7 @@ const stopSession = async (row: api.ClockLiveVO) => {
   await ElMessageBox.confirm(
     `应急停止「${row.tableName || row.tableCode}」的场次？电视端会立即结束本场。`, '应急停止',
     { type: 'error', confirmButtonText: '立即停止' })
-  await api.stopClockSession(shopId.value, row.sessionId)
+  await api.stopClockSession(currentShopId(), row.sessionId)
   await reload()
 }
 

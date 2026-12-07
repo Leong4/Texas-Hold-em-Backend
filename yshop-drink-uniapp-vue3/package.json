@@ -2,7 +2,8 @@
   "name": "yshop-miniapp",
   "version": "1.2.0",
   "scripts": {
-    "build:mp-weixin": "uni build -p mp-weixin"
+    "build:mp-weixin": "node scripts/build-mp-weixin.mjs",
+    "build:mp-weixin:local": "node scripts/build-mp-weixin.mjs --local"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030420261029002",

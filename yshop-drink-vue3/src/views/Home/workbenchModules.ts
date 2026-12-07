@@ -1,5 +1,20 @@
 // Organize existing operations around the customer mini program; do not grant routes or permissions.
-export const workbenchModules = [
+export interface WorkbenchEntry {
+  path: string
+  label: string
+  icon: string
+  description: string
+  barPermissions?: string[]
+}
+
+export interface WorkbenchModule {
+  id: string
+  title: string
+  customerArea: string
+  entries: WorkbenchEntry[]
+}
+
+export const workbenchModules: WorkbenchModule[] = [
   {
     id: 'menu', title: '菜单点单', customerArea: '小程序 · 菜单',
     entries: [

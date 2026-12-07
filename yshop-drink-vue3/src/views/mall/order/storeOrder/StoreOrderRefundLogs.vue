@@ -51,9 +51,10 @@ const channelLabel = (value: string) =>
   ({ WECHAT_V3: '微信', DRINK_CARD: '水卡', YUE: '余额' })[value] || value
 const statusLabel = (value: string) =>
   ({ SUBMITTED: '处理中', SUCCEEDED: '已退款', FAILED: '已失败', MANUAL_REVIEW_REQUIRED: '人工复核' })[value] || value
-const statusTag = (value: string) =>
-  ({ SUCCEEDED: 'success', FAILED: 'danger', MANUAL_REVIEW_REQUIRED: 'warning' })[value] || 'info'
-const formatTime = (value?: string | null) => (value ? formatDate(value) : '—')
+const statusTag = (value: string): 'success' | 'danger' | 'warning' | 'info' =>
+  value === 'SUCCEEDED' ? 'success' : value === 'FAILED' ? 'danger'
+    : value === 'MANUAL_REVIEW_REQUIRED' ? 'warning' : 'info'
+const formatTime = (value?: string | null) => (value ? formatDate(new Date(value)) : '—')
 
 const load = async () => {
   loading.value = true
