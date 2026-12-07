@@ -31,7 +31,7 @@
 | Docker 容器 | 用户本机已成功启动；此执行环境连接 `~/.docker/run/docker.sock` 仍返回 `operation not permitted`，无法直接执行后续容器命令。 |
 | Java 构建与启动 | 用户终端已出现 `Started YshopServerApplication`、“项目启动成功”和“手机号登录 schema 自检通过”。Netty DNS 回退与 Redisson 过时提示不阻塞启动。此执行环境无法连接用户本机服务端口，业务 API 联调脚本需在用户终端运行。 |
 | 业务 API | 用户本机运行 `python3 infra/dev/smoke-api.py` 成功：管理员 127、会员 13 登录、酒馆店 1 九座桌读取、临时桌创建与清理全部通过。 |
-| 管理端依赖 | pnpm 8.15.9 按锁文件安装成功；Vite 开发构建成功，自动导入声明生成后 `pnpm ts:check` 通过。`bash infra/dev/run-admin.sh` 已在本机启动，`http://127.0.0.1:3000/` 返回 200，浏览器显示登录表单；构建产物包含本地后端地址。表单登录与桌台页面仍待实测。 |
+| 管理端依赖与页面 | pnpm 8.15.9 按锁文件安装成功；Vite 开发构建成功，自动导入声明生成后 `pnpm ts:check` 通过。`bash infra/dev/run-admin.sh` 已在本机启动，用户使用本地种子管理员登录成功。浏览器首页显示 `Local Test Shop` 和 `Test Table 1` 的 9 个空座；桌台管理页 `/bar/tables` 显示 `T1`、9 座及新增/编辑操作。已验证读路径，未执行页面写操作。 |
 | 小程序依赖 | `npm ci` 成功；`npm run build:mp-weixin:local` 成功，已核对微信小程序产物中的两个 API 基址均为 `http://127.0.0.1:48080/app-api`。真实微信登录在本地禁用，真机无法访问 Mac 的 loopback 地址；开发者工具 UI 实测仍待完成。 |
 
 ## 本机运行顺序
@@ -46,4 +46,4 @@
 8. 保持后端运行，在另一个终端执行 `python3 infra/dev/smoke-api.py` 验证管理员与会员密码登录、门店桌座读取和受控写入。若只想先读，传 `--read-only`。不要把旧 demo INSERT 原样复制过来。
 9. 管理端运行 `bash infra/dev/run-admin.sh`，打开 `http://127.0.0.1:3000`；测试账号与密码仅保存在本机忽略的 `infra/dev/.env.test`。小程序在 `yshop-drink-uniapp-vue3` 目录运行 `npm run build:mp-weixin:local`，把 `dist/build/mp-weixin` 导入微信开发者工具。普通 `npm run build:mp-weixin` 不嵌入本地地址，用于后续明确配置发布地址的构建。本地预览与真机调试须分别配置可访问的服务地址。
 
-P0-05 的后端环境、业务 API、管理端构建及小程序本地构建已通过。浏览器中的管理端登录/桌台操作与微信开发者工具里的小程序页面尚未实测，暂不将 UI 联调标记完成。
+P0-05 的后端环境、业务 API、管理端登录与桌台读取、管理端构建及小程序本地构建已通过。微信开发者工具里的小程序页面尚未实测，暂不将两端 UI 联调标记完成。
